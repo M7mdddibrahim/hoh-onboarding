@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hands of Hope PT · Welcome Tour</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div id="labels"></div>
+
+  <header id="top">
+    <button id="home" class="brand" title="Back to the globe">
+      <span class="mark" aria-hidden="true"></span>
+      <span><strong>Hands of Hope</strong> <em>Welcome Tour</em></span>
+    </button>
+    <nav id="crumbs" aria-label="Location"></nav>
+  </header>
+
+  <p id="hint"></p>
+
+  <section id="story" aria-live="polite"></section>
+  <div id="rail" aria-hidden="true"></div>
+
+  <aside id="panel" aria-live="polite" hidden></aside>
+
+  <nav id="tourbar" aria-label="Tour steps" hidden>
+    <button id="prev" class="btn ghost">&larr; Back</button>
+    <ol id="steps"></ol>
+    <button id="next" class="btn">Next &rarr;</button>
+  </nav>
+
+  <p id="credit">Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · NYC Open Data</p>
+  <div id="fade"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
