@@ -12,7 +12,12 @@ npm run dev
 ```
 
 ## Publish
-`npm run build` creates a static site in `dist/`. Copy that folder to any web server, or put it on GitHub Pages:
-a repo named `hoh-onboarding` is served at `https://<user>.github.io/hoh-onboarding/`, alongside your existing `<user>.github.io` portfolio.
+Live at https://m7mdddibrahim.github.io/hoh-onboarding/ (GitHub Pages, served from the `gh-pages` branch, built files only).
 
-Note: this tour's content is public on GitHub Pages. Keep internal-only details on the company server.
+To publish an update:
+```
+npm run build
+cd dist
+git init -b gh-pages && git add -A && git commit -m "Deploy" && git push -f https://github.com/M7mdddibrahim/hoh-onboarding.git gh-pages
+```
+Then delete `dist/.git`. Commit source changes to `main` as usual. The site is public: keep internal-only details out of `src/content.js`.
