@@ -7,6 +7,11 @@
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
+  <!-- Inline so it shows before the 3D code (about 700 KB) has downloaded. main.js removes it. -->
+  <div id="loading" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#05080f;color:#cfd8e6;font:15px/1.5 system-ui,sans-serif;text-align:center">
+    <p><span style="display:inline-block;width:28px;height:28px;margin-bottom:12px;border:3px solid #2a3550;border-top-color:#72BF44;border-radius:50%;animation:spin 1s linear infinite"></span><br>Loading the welcome tour…</p>
+    <style>@keyframes spin{to{transform:rotate(1turn)}}</style>
+  </div>
   <canvas id="c" aria-hidden="true"></canvas>
   <div id="labels"></div>
 

@@ -9,11 +9,8 @@ import '@fontsource/cormorant-garamond/400.css';
 import '@fontsource/cormorant-garamond/500.css';
 import { feature } from 'topojson-client';
 import world from 'world-atlas/countries-110m.json';
-import usCounties from 'us-atlas/counties-10m.json';
 // NYC Open Data borough boundaries (water excluded), simplified to ~25 m.
-import nycBoroughs from './data/nyc-boroughs.json';
 // OpenStreetMap highways (simplified) + shield positions: { m: motorways, t: other routes, s: [label, kind, lon, lat] }.
-import nycHighways from './data/nyc-highways.json';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
@@ -778,7 +775,8 @@ function stateMesh(f, color, depth) {
   m.castShadow = false;
   return m;
 }
-function buildNY() {
+// The NY map data is ~500 KB, so it downloads only when someone opens the map.
+function buildNY({ nycBoroughs, nycHighways, neighbors }) {
   const scene = new THREE.Scene();
   // Poster palette: blue water, off-white land, faint green tint for the boroughs.
   scene.background = new THREE.Color('#7fbde6');
@@ -806,12 +804,8 @@ function buildNY() {
     scene.add(mark);
     addLabel('ny', mark, b.name, null, 'borough');
   }
-  const nyc = new Set([36005, 36047, 36061, 36081, 36085]);
-  for (const f of feature(usCounties, usCounties.objects.counties).features) {
-    if (nyc.has(+f.id)) continue;
-    const first = f.geometry.type === 'Polygon' ? f.geometry.coordinates[0][0] : f.geometry.coordinates[0][0][0];
-    if (first[0] > -75.2 && first[0] < -73.0 && first[1] > 40.2 && first[1] < 41.4) scene.add(stateMesh(f, '#f6f6f2', 0.1));
-  }
+  // Pre-cut from us-atlas counties-10m: the counties around NYC, minus the five boroughs.
+  for (const f of neighbors) scene.add(stateMesh(f, '#f6f6f2', 0.1));
 
   // The coarse NJ county shapes spill over the Hudson; repaint the river and Upper Bay along the real NJ shoreline.
   // East edge runs inside Manhattan/Bronx/Brooklyn/Staten Island, which sit higher and hide it.
@@ -939,7 +933,9 @@ function buildNY() {
 }
 
 // ---------- view switching ----------
-const views = { globe: buildGlobe(), egypt: buildStreet(), ny: buildNY() };
+const views = { globe: buildGlobe(), egypt: buildStreet(), ny: null };
+const loadNY = () => Promise.all([import('./data/nyc-boroughs.json'), import('./data/nyc-highways.json'), import('./data/nyc-neighbors.json')])
+  .then(([b, h, n]) => buildNY({ nycBoroughs: b.default, nycHighways: h.default, neighbors: n.default }));
 let current = null;
 let switching = false;
 async function go(name) {
@@ -949,6 +945,17 @@ async function go(name) {
   if (current) {
     fade.classList.add('on');
     await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 450));
+  }
+  if (name === 'ny' && !views.ny) {
+    hint('Loading the New York map…');
+    try {
+      views.ny = await loadNY();
+    } catch {
+      hint('Could not load the map. Check the connection and try again.');
+      fade.classList.remove('on');
+      switching = false;
+      return;
+    }
   }
   tween?.done();
   tween = null;
@@ -989,3 +996,4 @@ renderer.setAnimationLoop(() => {
   updateLabels();
 });
 go('globe');
+$('#loading').remove();
