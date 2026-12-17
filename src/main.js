@@ -933,25 +933,27 @@ function buildNY({ nycBoroughs, nycHighways, neighbors }) {
 }
 
 // ---------- view switching ----------
-const views = { globe: buildGlobe(), egypt: buildStreet(), ny: null };
+// Only the globe is built at startup; the street and the NY map are built the first time they are opened.
+const views = { globe: buildGlobe(), egypt: null, ny: null };
 const loadNY = () => Promise.all([import('./data/nyc-boroughs.json'), import('./data/nyc-highways.json'), import('./data/nyc-neighbors.json')])
   .then(([b, h, n]) => buildNY({ nycBoroughs: b.default, nycHighways: h.default, neighbors: n.default }));
 let current = null;
 let switching = false;
 async function go(name) {
-  if (switching || views[name] === current) return;
+  if (switching || (views[name] && views[name] === current)) return;
   switching = true;
   const fade = $('#fade');
   if (current) {
     fade.classList.add('on');
     await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 450));
   }
-  if (name === 'ny' && !views.ny) {
-    hint('Loading the New York map…');
+  if (!views[name]) {
+    hint(name === 'ny' ? 'Loading the New York map…' : 'Building the street…');
+    await new Promise((r) => setTimeout(r, 30)); // let the hint paint before the heavy build
     try {
-      views.ny = await loadNY();
+      views[name] = name === 'ny' ? await loadNY() : buildStreet();
     } catch {
-      hint('Could not load the map. Check the connection and try again.');
+      hint('Could not load this part of the tour. Check the connection and try again.');
       fade.classList.remove('on');
       switching = false;
       return;
